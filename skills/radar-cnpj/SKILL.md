@@ -7,7 +7,7 @@ compatibility: HTTPS access to radar-cnpj.com; remote MCP or HTTP.
 
 # Radar CNPJ
 
-MCP tools: `suggest`, `search`, `get_cnpj`, `consulta_cnpj`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`.
+MCP tools: `suggest`, `search`, `get_cnpj`, `find_similar_companies`, `get_company_connections`, `get_digital_presence`, `consulta_cnpj`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`, `watch_search`, `unwatch_search`.
 
 Answer company questions from prepared public records. Use the free record first.
 The paid operation must add something that the user's task needs.
@@ -36,11 +36,37 @@ Do not add unrelated purchases or treat this skill as spending authority.
 | Available partner names and contacts without a mask | `reveal_cnpj` | The existing company record without the public mask. Check previously purchased access first. |
 | Unmasked record and risk signals | `dossier_cnpj`; set `cnia_atual: true` when required | An assembled record with risk rules already applied and unchecked blocks identified. |
 | Changes after this session ends | `add_watch` | Continued checks and a change history. Confirm active coverage and the alert channel. |
+| Companies with similar registry characteristics | `find_similar_companies` | Active headquarters with the same main CNAE, state and declared size. Exact criteria are returned; this does not prove commercial equivalence. |
+| Branches, corporate partners and holdings | `get_company_connections` | Free counts; full lists included in today's purchased dossier for the reference CNPJ. Exact corporate identifiers only. |
+| Declared website and linked profiles | `get_digital_presence` | Exact-CNPJ Cadastur websites, source, dates and profile count are free. Available social profiles linked from the declared site are included in the dossier. Tourism coverage; current social coverage is DF. |
+| Future companies matching a search | `watch_search` | New matches from future monthly registry snapshots. One search is free; paid slots are shared with company watches. |
 
 For HTTP, start with:
 `GET https://radar-cnpj.com/api/cnpj/{cnpj}?temas=dados,sancoes,divida`.
 If you only have a name, use `suggest` or `search` and confirm the returned CNPJ.
 Use topic selection to avoid loading unrelated blocks. No collector or local data import is required.
+
+## Other HTTP entry points
+
+Read the [API catalog](https://radar-cnpj.com/api/) for parameters, authorization and current prices:
+
+- Search: `/api/sugerir`, `/api/busca`, `/api/export` and official vocabularies at `/api/ref`.
+- Activity and location: `/api/avaliar`, `/api/local` and `/api/municipio-proximo`.
+- Source checks: `/api/selo-sintonia/{cnpj}`; construction works by CNO, CNPJ or city at `/api/obras`.
+- Change history: `/api/monitor/changes/{cnpj}`. Site visitor continuity uses `/api/guest` and `/api/auth/claim`; reuse the existing authorized identity.
+- Account-free paid lookup: `/api/x402/cnpj/{cnpj}`. Basic archive-read packages: `/api/acesso`. Inspect the quote and existing rights before purchasing.
+
+## Browse activities and opening months
+
+Start at `https://radar-cnpj.com/en/empresas/cnae/` for activity totals by state.
+Use `https://radar-cnpj.com/en/empresas/abertas/` for opening months.
+Each state page has five sample CNPJs that link to their public records.
+These counts include active establishments and branches, not only headquarters.
+Read the source date. The latest month can be incomplete.
+An opening count includes only establishments still active in that source snapshot.
+Use `get_cnpj` when the task requires evidence about one identified company.
+The existing archive API provides JSON, Markdown and OKF under `/empresas/en/`.
+Read its [access guide](https://radar-cnpj.com/api-access-guide.md) before a measured request.
 
 ## Read the answer and its dates
 
@@ -54,6 +80,14 @@ Use topic selection to avoid loading unrelated blocks. No collector or local dat
 
 The additional lookup places the registry in `empresa` and the selected blocks at the response root.
 The dossier uses `dossie.dados` and `dossie.semaforo`.
+Connections use `GET /api/relacoes/{cnpj}` for counts and
+`?tipo=estabelecimentos|socios_empresas|participacoes` for cursor-paginated lists.
+Digital presence uses `GET /api/presenca/{cnpj}`; `?completa=1` adds available linked profiles.
+For the paid detail, first use the same identity that purchased today's dossier.
+If `comprado:false`, quote and purchase `/api/dossie/{cnpj}` only within existing authority, then retry.
+Missing Cadastur or social records do not prove that a company has no website.
+Use `GET /api/semelhantes/{cnpj}/export?format=csv` for a file of similar companies,
+under the existing search-export allowance and row ceiling.
 The batch includes `fontes` and `evidencias` per company: registry reference date,
 dates by source, sanction cases, CNIA evidence and PGFN debt states.
 Read truncation flags before treating the included evidence as exhaustive.
@@ -70,13 +104,13 @@ After reading the quote and confirming existing spending authority:
 ```sh
 curl --fail-with-body --silent --show-error \
   'https://radar-cnpj.com/api/consulta/lote?formato=csv&lingua=pt' \
-  -H "X-Credito: $CREDITO" -H 'Content-Type: application/json' \
+  -H "X-Api-Key: $API_KEY" -H 'Content-Type: application/json' \
   -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
   --data '{"cnpjs":["00000000000191","33000167000101"]}' \
   --output fornecedores.csv
 ```
 
-Use the authorized credit and a saved request key. Keep the key on retry.
+Use the authorized account key and a saved request key. Keep the request key on retry.
 Check success before sharing the file: an error body is not a spreadsheet.
 The file has UTF-8 accents, one row per valid CNPJ and source/evidence columns.
 Read the required cells and dates; do not send the whole CSV through the model just to copy it.
@@ -107,6 +141,13 @@ For a batch, the quote counts valid, distinct CNPJs. Compare the total for the a
 Compare a pack's full purchase price and expiry with per-call payment; unused units are not savings.
 Prepaid credit and x402 have different minimums. Read the quote and [payment terms](https://radar-cnpj.com/api/billing).
 Lookup packs and monitoring capacity are separate. Read `/api/plans` for the available portfolio.
+One company and one saved search are free. The portfolio's existing 99 paid slots
+are shared: each watches one company or one search. Single paid slots keep their existing terms.
+`list_watches` returns both `watches` and `pesquisas`, with paused items retained.
+`watch_search` takes a `nome` and `consulta:{tipo,q,filtros}` under the search contract.
+HTTP uses `POST /api/me/monitor/pesquisa` and `DELETE /api/me/monitor/pesquisa/{id}`
+with the same authorized owner identity.
+It starts from future published snapshots, without alerting on the existing company list.
 The source check, formatted report, unmasking, risk rules or continued monitoring must justify the addition.
 This is not a claim that every paid operation costs less than the user's existing tools.
 
@@ -116,7 +157,10 @@ Use existing tools or `https://radar-cnpj.com/mcp`; no local install is required
 HTTP uses the same API. Read `tools/list` for the connected mode.
 Reuse existing credit, access and spending authority. Request only missing authority.
 Direct MCP x402 retries use `params._meta["x402/payment"]`; HTTP uses `PAYMENT-SIGNATURE`.
-Credit uses `Authorization: Bearer cred_…` or `X-Credito`.
+An authenticated MCP connection already supplies access. Do not request another key or credit code.
+For account API calls, use `X-Api-Key: mmk_…` or `Authorization: Bearer mmo_…` (OAuth).
+On paid operations that accept account balance, that credential also authorizes payment.
+Without an account, prepaid credit uses `Authorization: Bearer cred_…`.
 Keep the same `Idempotency-Key` on retry. Recover a lost result before signing another payment.
 The same credit holder reopening a dossier for the same company on the same Brasília day does not pay again.
 To get that dossier back without a charge, even with no balance left, read `GET /api/dossie/{cnpj}` with the same credit.
