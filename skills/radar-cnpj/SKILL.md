@@ -7,9 +7,14 @@ compatibility: HTTPS access to radar-cnpj.com; remote MCP or HTTP.
 
 # Radar CNPJ
 
-MCP tools: `suggest`, `search`, `get_cnpj`, `find_similar_companies`, `get_company_connections`, `get_digital_presence`, `consulta_cnpj`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`, `watch_search`, `unwatch_search`.
+MCP tools: `suggest`, `search`, `get_cnpj`, `find_similar_companies`, `get_company_connections`, `get_digital_presence`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`.
 
-Answer company questions from prepared public records. Use the free record first.
+The full tool list (`?perfil=completo` on the MCP address) adds `consulta_cnpj`, `watch_search` and `unwatch_search`.
+HTTP reaches the same operations.
+
+Answer company questions from prepared public records. Use the company record first.
+The fixed samples (CNPJ 00000000000191 and 33000167000101) are open without an account. Other companies use the
+free account's daily allowance, shown by `GET /api/consulta`; after it, the 402 offers a pack, plan or per-call price.
 The paid operation must add something that the user's task needs.
 
 ## Everyday requests
@@ -30,8 +35,8 @@ Do not add unrelated purchases or treat this skill as spending authority.
 
 | User needs | Use | What is ready |
 |---|---|---|
-| Registration status, public sanctions and federal tax debt | `get_cnpj`, `temas: "dados,sancoes,divida"` | One free JSON with the records joined by CNPJ. No account or lookup allowance. |
-| A CNIA source check during this request | `consulta_cnpj`, `temas: "sancoes"`, `cnia_atual: true` | The source is checked for the company and its headquarters when needed. Failure returns 503 without charging or using an old CNIA. |
+| Registration status, public sanctions and federal tax debt | `get_cnpj`, `temas: "dados,sancoes,divida"` | One JSON with the records joined by CNPJ. Open samples need no account; other companies use the daily allowance. |
+| A CNIA source check during this request | `consulta_cnpj` (full tool list), `temas: "sancoes"`, `cnia_atual: true`; HTTP `GET /api/consulta/cnpj/{cnpj}?temas=sancoes&cnia_atual=true` | The source is checked for the company and its headquarters when needed. Failure returns 503 without charging or using an old CNIA. |
 | A supplier screening table | `consulta_lote` for JSON; HTTP for a CSV file | One row per valid CNPJ, with sources and evidence. The service validates, deduplicates and formats the list. |
 | Available partner names and contacts without a mask | `reveal_cnpj` | The existing company record without the public mask. Check previously purchased access first. |
 | Unmasked record and risk signals | `dossier_cnpj`; set `cnia_atual: true` when required | An assembled record with risk rules already applied and unchecked blocks identified. |
@@ -39,11 +44,11 @@ Do not add unrelated purchases or treat this skill as spending authority.
 | Companies with similar registry characteristics | `find_similar_companies` | Active headquarters with the same main CNAE, state and declared size. Exact criteria are returned; this does not prove commercial equivalence. |
 | Branches, corporate partners and holdings | `get_company_connections` | Free counts; full lists included in today's purchased dossier for the reference CNPJ. Exact corporate identifiers only. |
 | Declared website and linked profiles | `get_digital_presence` | Exact-CNPJ Cadastur websites, source, dates and profile count are free. Available social profiles linked from the declared site are included in the dossier. Tourism coverage; current social coverage is DF. |
-| Future companies matching a search | `watch_search` | New matches from future monthly registry snapshots. One search is free; paid slots are shared with company watches. |
+| Future companies matching a search | `watch_search` (full tool list); HTTP `POST /api/me/monitor/pesquisa` | New matches from future monthly registry snapshots. One search is free; paid slots are shared with company watches. |
 
 For HTTP, start with:
 `GET https://radar-cnpj.com/api/cnpj/{cnpj}?temas=dados,sancoes,divida`.
-If you only have a name, use `suggest` or `search` and confirm the returned CNPJ.
+If you only have a name, use `suggest` or `search` and confirm the returned CNPJ. Each call uses the same daily allowance.
 Use topic selection to avoid loading unrelated blocks. No collector or local data import is required.
 
 ## Other HTTP entry points
@@ -87,7 +92,7 @@ For the paid detail, first use the same identity that purchased today's dossier.
 If `comprado:false`, quote and purchase `/api/dossie/{cnpj}` only within existing authority, then retry.
 Missing Cadastur or social records do not prove that a company has no website.
 Use `GET /api/semelhantes/{cnpj}/export?format=csv` for a file of similar companies,
-under the existing search-export allowance and row ceiling.
+paid like the search export (no free allowance) and under its row ceiling.
 The batch includes `fontes` and `evidencias` per company: registry reference date,
 dates by source, sanction cases, CNIA evidence and PGFN debt states.
 Read truncation flags before treating the included evidence as exhaustive.
@@ -114,8 +119,8 @@ Use the authorized account key and a saved request key. Keep the request key on 
 Check success before sharing the file: an error body is not a spreadsheet.
 The file has UTF-8 accents, one row per valid CNPJ and source/evidence columns.
 Read the required cells and dates; do not send the whole CSV through the model just to copy it.
-The free records already contain the screening data. Buy the formatted file when it removes
-export work that your task still needs. An existing free integration and exporter may be sufficient.
+The company records already contain the screening data, one company per lookup. Buy the formatted file when it
+removes export work that your task still needs. An existing integration and exporter may be sufficient.
 
 ## Decide whether the task is complete
 

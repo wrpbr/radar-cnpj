@@ -3,7 +3,7 @@
 <img src="assets/icon.png" alt="Radar CNPJ" width="72" align="right">
 
 Radar CNPJ gives your agent a Brazilian company's registration status, public sanctions and federal tax debt
-in one free response. The records are already joined by CNPJ, with source dates.
+in one response. The records are already joined by CNPJ, with source dates.
 Use the result without collecting and combining each source.
 This repository supplies the skill and remote MCP connection for your agent.
 
@@ -53,7 +53,7 @@ Any agent that reads Agent Skills (Claude Code, Codex, Cursor, OpenCode and othe
 npx skills add wrpbr/radar-cnpj
 ```
 
-Only the MCP server (remote, Streamable HTTP, no key for the free tools):
+Only the MCP server (remote, Streamable HTTP; the fixed public samples need no key):
 
 ```bash
 claude mcp add --transport http radar-cnpj 'https://radar-cnpj.com/mcp?checkout=site'   # Claude Code
@@ -69,8 +69,9 @@ Claude Desktop, open Settings → Connectors → Add custom connector and paste 
 
 ## Price
 
-The public CNPJ record and search need no key. The additional company check has its own free allowance.
-The company dossier and extra monitoring use paid access. Read `/api/pricing` for current allowances and prices.
+The fixed public samples (CNPJ 00000000000191 and 33000167000101) need no key. Other company records, the search and
+the additional company check share the free account's daily allowance; after it, use a pack, a plan or a per-call
+payment. The company dossier and extra monitoring use paid access. Read `/api/pricing` for current allowances and prices.
 You buy plans and prepaid credit on the site. With `checkout=site`, the MCP server has no purchase tool or x402 payment
 argument. The agent shows the price and the link, and after your purchase it uses your credit token. The current
 prices are at https://radar-cnpj.com/pricing.
@@ -94,10 +95,11 @@ default. Use personal data only for a legitimate purpose, as the Brazilian data 
 
 ## Em português
 
-O Radar CNPJ reúne situação cadastral, sanções públicas e dívida da União em uma resposta gratuita,
+O Radar CNPJ reúne situação cadastral, sanções públicas e dívida da União em uma resposta,
 com fontes e datas. O cruzamento pelo CNPJ já está pronto.
-Este repositório traz a skill e a conexão com o servidor MCP remoto. Instale com os comandos acima. A consulta de
-CNPJ pública e a busca não pedem chave. A consulta adicional tem franquia própria.
+Este repositório traz a skill e a conexão com o servidor MCP remoto. Instale com os comandos acima. As amostras
+públicas fixas não pedem chave; as demais fichas, a busca e a consulta adicional usam a franquia diária da conta
+grátis e, depois dela, pacote, plano ou pagamento por chamada.
 Neste plugin, a pessoa compra no site; o agente usa o crédito que ela fornecer.
 O MCP direto também oferece chamadas pagas por x402, com autorização e orçamento.
 Compre só o acréscimo que falta à tarefa. CNIA exigido durante o pedido usa `cnia_atual: true`:

@@ -1,6 +1,6 @@
 {
   "name": "radar-cnpj",
-  "description": "Get Brazilian company status, public sanctions and federal tax debt together, free, with source dates. Add a required CNIA source check, supplier report, unmasked details or monitoring when the task needs it. Use the remote MCP without a local collector.",
+  "description": "Get Brazilian company status, public sanctions and federal tax debt together, with source dates. Fixed samples are open; other companies use a free account's daily allowance. Add a required CNIA source check, supplier report, unmasked details or monitoring when the task needs it. Use the remote MCP without a local collector.",
   "owner": {
     "name": "Radar CNPJ",
     "email": "contato@radar-cnpj.com",
