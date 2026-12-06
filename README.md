@@ -53,7 +53,7 @@ Any agent that reads Agent Skills (Claude Code, Codex, Cursor, OpenCode and othe
 npx skills add wrpbr/radar-cnpj
 ```
 
-Only the MCP server (remote, Streamable HTTP; the fixed public samples need no key):
+Only the MCP server (remote, Streamable HTTP; basic records need no key):
 
 ```bash
 claude mcp add --transport http radar-cnpj 'https://radar-cnpj.com/mcp?checkout=site'   # Claude Code
@@ -69,9 +69,9 @@ Claude Desktop, open Settings → Connectors → Add custom connector and paste 
 
 ## Price
 
-The fixed public samples (CNPJ 00000000000191 and 33000167000101) need no key. Other company records, the search and
-the additional company check share the free account's daily allowance; after it, use a pack, a plan or a per-call
-payment. The company dossier and extra monitoring use paid access. Read `/api/pricing` for current allowances and prices.
+Basic registration data is public. Visitors and free accounts can each open ten distinct masked company records per hour. Keep the cookie or return X-MM-Visitante. Free accounts also get five full lookups daily. The company dossier and extra monitoring use paid access. Read `/api/pricing` for current allowances and prices.
+
+After ten records, you can wait until the next hour or pay for one more without creating an account. Keep the same visitor identifier or account to reopen a record you paid for that UTC day.
 You buy plans and prepaid credit on the site. With `checkout=site`, the MCP server has no purchase tool or x402 payment
 argument. The agent shows the price and the link, and after your purchase it uses your credit token. The current
 prices are at https://radar-cnpj.com/pricing.

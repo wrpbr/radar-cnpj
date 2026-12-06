@@ -7,14 +7,15 @@ compatibility: HTTPS access to radar-cnpj.com; remote MCP or HTTP.
 
 # Radar CNPJ
 
-MCP tools: `suggest`, `search`, `get_cnpj`, `find_similar_companies`, `get_company_connections`, `get_digital_presence`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`.
+MCP tools: `suggest`, `search`, `dominio_busca`, `get_cnpj`, `find_similar_companies`, `get_company_connections`, `get_digital_presence`, `lista_comercial_previa`, `lista_comercial`, `consulta_lote`, `reveal_cnpj`, `dossier_cnpj`, `list_watches`, `add_watch`.
 
 The full tool list (`?perfil=completo` on the MCP address) adds `consulta_cnpj`, `watch_search` and `unwatch_search`.
 HTTP reaches the same operations.
 
 Answer company questions from prepared public records. Use the company record first.
-The fixed samples (CNPJ 00000000000191 and 33000167000101) are open without an account. Other companies use the
-free account's daily allowance, shown by `GET /api/consulta`; after it, the 402 offers a pack, plan or per-call price.
+Basic registration data is public. Visitors and free accounts each get ten distinct masked records per hour. Keep the cookie or return X-MM-Visitante. Free accounts also have five full lookups per day.
+
+At the hourly limit, the 402 response offers payment for one record without an account. Reuse the same visitor identifier or account to reopen that record during the same UTC day.
 The paid operation must add something that the user's task needs.
 
 ## Everyday requests
@@ -38,7 +39,9 @@ Do not add unrelated purchases or treat this skill as spending authority.
 | Registration status, public sanctions and federal tax debt | `get_cnpj`, `temas: "dados,sancoes,divida"` | One JSON with the records joined by CNPJ. Open samples need no account; other companies use the daily allowance. |
 | A CNIA source check during this request | `consulta_cnpj` (full tool list), `temas: "sancoes"`, `cnia_atual: true`; HTTP `GET /api/consulta/cnpj/{cnpj}?temas=sancoes&cnia_atual=true` | The source is checked for the company and its headquarters when needed. Failure returns 503 without charging or using an old CNIA. |
 | A supplier screening table | `consulta_lote` for JSON; HTTP for a CSV file | One row per valid CNPJ, with sources and evidence. The service validates, deduplicates and formats the list. |
-| Available partner names and contacts without a mask | `reveal_cnpj` | The existing company record without the public mask. Check previously purchased access first. |
+| Available partner names and contacts without a mask | `reveal_cnpj` | Signed-in browser accounts get 3 free reveals shared with PontoFato; paid pack or per-call payment after that. Reopening an already-revealed company is free via `GET /api/revelar/{cnpj}`. |
+| Identify the CNPJ behind an official website domain | `dominio_busca`; HTTP `GET /api/dominio-busca?q={domain}` | Verified exact-CNPJ domain links plus live `.br` RDAP fallback; flags `alertaInativa: true` when the domain owner is inactive or closed. |
+| Enriched commercial prospecting list (CSV/JSON) | `lista_comercial_previa` (free) then `lista_comercial` or HTTP `POST /api/lista-comercial` | Free preview with real counts (phones, corporate e-mails, official sites, Simples/MEI, government suppliers) + 5 masked rows; paid download charges 1 lookup-pack unit per delivered company (up to 1,000), auto-refunding unused delta. |
 | Unmasked record and risk signals | `dossier_cnpj`; set `cnia_atual: true` when required | An assembled record with risk rules already applied and unchecked blocks identified. |
 | Changes after this session ends | `add_watch` | Continued checks and a change history. Confirm active coverage and the alert channel. |
 | Companies with similar registry characteristics | `find_similar_companies` | Active headquarters with the same main CNAE, state and declared size. Exact criteria are returned; this does not prove commercial equivalence. |
@@ -55,6 +58,12 @@ Use topic selection to avoid loading unrelated blocks. No collector or local dat
 
 Read the [API catalog](https://radar-cnpj.com/api/) for parameters, authorization and current prices:
 
+- `GET /api/busca`: accepts `q` and/or indexed filters (`uf`, `cnae`, `cep`, `ceps`, optionally with `municipio`, `numero`, `situacao`, `desde`, `com_site`, `fornecedor_governo`, `simples`, `mei`, `tem_telefone`, `tem_email`, `country=BR`) or advanced JSON array `f`; supports `pageSize` / `limit` (1–50, default 12). Employee headcount ranges (`min`/`max`) are not in Brazilian public registries and return `400 filtro_nao_suportado`.
+- `GET /api/dominio-busca`: resolves a website domain or URL to its verified Brazilian CNPJ(s) and warns (`alertaInativa: true`) if the company is inactive or closed.
+- `POST /api/lista-comercial/previa` and `POST /api/lista-comercial`: free commercial preview (counts + 5 masked rows) and paid enriched CSV/JSON list (1 pack unit per delivered company, up to 1,000 rows, auto-refunds unused delta).
+- `data.relacoes`: bounded corporate connections (counts + up to 20 items each for headquarters/branches, corporate partners and holdings, exact corporate identifiers only) already included in `get_cnpj`; full cursor pagination stays at `GET /api/relacoes/{cnpj}`.
+- `data.regimeTributario`: combines ECF filings and, in years without ECF, Simples Nacional / MEI from the Simples Nacional registry (check `fonte` and `referencia`).
+- `data.fornecedorGoverno`: summarizes SICAF, PNCP (`governo`) and Transparency Portal (`contratosFederais`) without double-counting overlapping contract totals.
 - Search: `/api/sugerir`, `/api/busca`, `/api/export` and official vocabularies at `/api/ref`.
 - Activity and location: `/api/avaliar`, `/api/local` and `/api/municipio-proximo`.
 - Source checks: `/api/selo-sintonia/{cnpj}`; construction works by CNO, CNPJ or city at `/api/obras`.
@@ -87,7 +96,8 @@ The additional lookup places the registry in `empresa` and the selected blocks a
 The dossier uses `dossie.dados` and `dossie.semaforo`.
 Connections use `GET /api/relacoes/{cnpj}` for counts and
 `?tipo=estabelecimentos|socios_empresas|participacoes` for cursor-paginated lists.
-Digital presence uses `GET /api/presenca/{cnpj}`; `?completa=1` adds available linked profiles.
+Digital presence uses `GET /api/presenca/{cnpj}` (combining Cadastur, Wikidata P6204 and verified Common Crawl footer CNPJs); `?completa=1` adds verified social profiles.
+Corporate domain verification uses `GET /api/dominio/{cnpj}` on demand (structured exact-CNPJ links, Registro.br RDAP ownership, TLS certificate and DNS, no HTTP scraping) for existing paid dossier, reveal or Lookup pack/plan holders with no extra charge; unpaid callers receive `comprado:false`.
 For the paid detail, first use the same identity that purchased today's dossier.
 If `comprado:false`, quote and purchase `/api/dossie/{cnpj}` only within existing authority, then retry.
 Missing Cadastur or social records do not prove that a company has no website.
