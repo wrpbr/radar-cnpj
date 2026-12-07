@@ -1,7 +1,7 @@
 {
   "name": "radar-cnpj",
   "displayName": "Radar CNPJ",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "Get Brazilian company status, public sanctions and federal tax debt together, with source dates. Fixed samples are open; other companies use a free account's daily allowance. Add a required CNIA source check, supplier report, unmasked details or monitoring when the task needs it. Use the remote MCP without a local collector.",
   "author": {
     "name": "Radar CNPJ",
